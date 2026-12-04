@@ -9,6 +9,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+from act_agent.evaluation.rollout_store import current, digest
 from act_agent.evidence.release import PROTOCOL, warehouse
 
 FAILURE_CODES = {
@@ -45,11 +46,18 @@ def rebuild_development(root: Path, scratch: Path) -> dict[str, int]:
     directory = root / "artifacts/warehouse"
     b0 = pq.read_table(directory / "b0_development.parquet").to_pylist()  # type: ignore[no-untyped-call]
     canonical_episodes = root / "artifacts/e09_episodes.jsonl"
-    logs = _read_jsonl(
-        canonical_episodes
-        if canonical_episodes.exists()
-        else scratch / "e09_baselines/episodes.jsonl"
-    )
+    canonical_traces = root / "artifacts/e09_traces.jsonl"
+    if canonical_episodes.exists() != canonical_traces.exists():
+        raise ValueError("incomplete canonical episode/trace pair")
+    if canonical_episodes.exists():
+        episode_file, trace_file = canonical_episodes, canonical_traces
+    else:
+        run_dir = scratch / "e09_baselines"
+        directory_for_logs = current(run_dir) or run_dir
+        episode_file, trace_file = (
+            directory_for_logs / name for name in ("episodes.jsonl", "traces.jsonl")
+        )
+    logs = _read_jsonl(episode_file)
     paired: dict[str, dict[str, dict[str, Any]]] = {}
     for item in logs:
         task_models = paired.setdefault(item["task_id"], {})
@@ -57,10 +65,7 @@ def rebuild_development(root: Path, scratch: Path) -> dict[str, int]:
             raise ValueError("duplicate model-task episode in scratch log")
         task_models[item["model"]] = item
     complete = {task for task, models in paired.items() if set(models) == {"B0", "B1", "B2"}}
-    canonical_traces = root / "artifacts/e09_traces.jsonl"
-    trace_rows = _read_jsonl(
-        canonical_traces if canonical_traces.exists() else scratch / "e09_baselines/traces.jsonl"
-    )
+    trace_rows = _read_jsonl(trace_file)
     trace_keys = [(record["model"], record["task_id"]) for record in trace_rows]
     if len(trace_keys) != len(set(trace_keys)):
         raise ValueError("duplicate model-task trace in scratch log")
@@ -94,7 +99,19 @@ def rebuild_development(root: Path, scratch: Path) -> dict[str, int]:
         prefix = manifest_path.with_name(manifest_path.name.removesuffix("_rollout_manifest.json"))
         episode_path = prefix.with_name(prefix.name + "_episodes.jsonl")
         trace_path = prefix.with_name(prefix.name + "_traces.jsonl")
-        if not episode_path.is_file() or not trace_path.is_file():
+        if "episodes_sha256" in manifest:
+            generation_episode = Path(manifest["episodes_path"])
+            generation_trace = Path(manifest["traces_path"])
+            if generation_episode.exists() and generation_trace.exists():
+                episode_path, trace_path = generation_episode, generation_trace
+            if (
+                not episode_path.is_file()
+                or not trace_path.is_file()
+                or digest(episode_path) != manifest["episodes_sha256"]
+                or digest(trace_path) != manifest["traces_sha256"]
+            ):
+                raise ValueError(f"published adapter rollout files differ: {run_id}")
+        elif not episode_path.is_file() or not trace_path.is_file():
             continue
         adapter_rows = _read_jsonl(episode_path)
         traces_for_run = _read_jsonl(trace_path)

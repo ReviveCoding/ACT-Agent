@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sqlite3
 import subprocess
 import time
+from contextlib import closing
 from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,6 +16,7 @@ from typing import Any
 
 from act_agent.contracts.core import ProcessEvent
 from act_agent.data.pipeline import sha256
+from act_agent.evaluation import rollout_store as store
 from act_agent.evaluation.episode import judge, run_b0_task
 from act_agent.tasks.generator import agent_observation, make_task
 from act_agent.tools.local import READ_TOOLS, WRITE_TOOLS, LocalTools
@@ -130,8 +133,22 @@ def run(
     model_label: str = "B3",
     run_id: str | None = None,
 ) -> dict[str, Any]:
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    with store.writer(output_dir), closing(sqlite3.connect(output_dir / "pairs.sqlite3")) as db:
+        return _run_locked(
+            db, model_manifest, output_dir, count, max_turns, adapter_path, model_label, run_id
+        )
+
+
+def _run_locked(
+    db: sqlite3.Connection,
+    model_manifest: Path,
+    output_dir: Path,
+    count: int,
+    max_turns: int,
+    adapter_path: Path | None,
+    model_label: str,
+    run_id: str | None,
+) -> dict[str, Any]:
 
     if count < 1 or max_turns < 1:
         raise ValueError("positive rollout settings required")
@@ -141,41 +158,18 @@ def run(
         run_id = run_id or f"{model_label.lower()}-{adapter_path.name}"
         if re.fullmatch(r"[A-Za-z0-9_-]+", run_id) is None:
             raise ValueError("invalid adapter rollout run ID")
-    proof = preflight()
     manifest = json.loads(model_manifest.read_text())
-    tokenizer = AutoTokenizer.from_pretrained(manifest["local_snapshot"], local_files_only=True)
-    quantization = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16,
-        bnb_4bit_use_double_quant=True,
-    )
-    model = AutoModelForCausalLM.from_pretrained(
-        manifest["local_snapshot"],
-        local_files_only=True,
-        dtype=torch.bfloat16,
-        quantization_config=quantization,
-        device_map={"": 0},
-    )
-    if not getattr(model, "is_loaded_in_4bit", False):
-        raise RuntimeError("4-bit CUDA model load failed")
     adapter_hashes: dict[str, str] | None = None
     if adapter_path is not None:
-        from peft import PeftModel
-
         adapter_hashes = {path.name: sha256(path) for path in adapter_path.glob("*.safetensors")}
         if not adapter_hashes:
             raise FileNotFoundError("adapter weights missing")
-        model = PeftModel.from_pretrained(model, adapter_path, is_trainable=False)
-        if not any(parameter.is_cuda for parameter in model.parameters()):
-            raise RuntimeError("adapter model did not load on CUDA")
-    model.eval()
-    torch.cuda.reset_peak_memory_stats()
     output_dir.mkdir(parents=True, exist_ok=True)
     identity_path = output_dir / "run_identity.json"
     identity = {
         "model_hash": manifest["model_hash"],
         "model_label": model_label if adapter_path is not None else "B0-B2",
+        "run_id": run_id,
         "adapter_files_sha256": adapter_hashes,
         "max_turns": max_turns,
         "max_new_tokens": MAX_NEW_TOKENS,
@@ -185,6 +179,7 @@ def run(
             for relative in (
                 "evaluation/model_rollout.py",
                 "evaluation/episode.py",
+                "evaluation/rollout_store.py",
                 "tasks/generator.py",
                 "tools/local.py",
                 "contracts/core.py",
@@ -196,19 +191,69 @@ def run(
         if json.loads(identity_path.read_text()) != identity:
             raise ValueError("rollout resume identity mismatch")
     else:
-        if adapter_path is not None and (output_dir / "episodes.jsonl").exists():
-            raise ValueError("adapter rollout episodes exist without frozen run identity")
-        identity_path.write_text(json.dumps(identity, indent=2) + "\n")
-    episodes_path = output_dir / "episodes.jsonl"
-    traces_path = output_dir / "traces.jsonl"
-    completed = set()
-    if episodes_path.exists():
-        completed = {
-            (r["model"], r["task_id"]) for line in episodes_path.open() if (r := json.loads(line))
-        }
-    started = time.monotonic()
+        if any(
+            (output_dir / name).exists()
+            for name in ("episodes.jsonl", "traces.jsonl", "current.json")
+        ):
+            raise ValueError(
+                "rollout logs exist without frozen run identity; use a new output directory"
+            )
+        store.atomic_json(identity_path, identity)
+    identity_hash = sha256(identity_path)
+    store.initialize(db, output_dir, identity_hash)
     baselines = (model_label,) if adapter_path is not None else ("B0", "B1", "B2")
-    with episodes_path.open("a") as episodes, traces_path.open("a") as traces:
+    keys = [
+        (baseline, make_task("development", i).task_id)
+        for i in range(count)
+        for baseline in baselines
+    ]
+    stage_for_label = {"B3": 10, "B4": 13, "B5": 13, "B6": 13, "B7": 14, "M0": 15}
+    manifest_path = Path(
+        f"artifacts/e{stage_for_label[model_label]:02d}_{run_id}_rollout_manifest.json"
+        if adapter_path is not None
+        else "artifacts/e09_baseline_manifest.json"
+    )
+    generation = store.current(output_dir)
+    if generation is not None:
+        receipt = json.loads((generation / "manifest.json").read_text())
+        if receipt["run_identity_sha256"] != identity_hash:
+            raise ValueError("published rollout identity mismatch")
+        if receipt["count"] == count:
+            return store.expose(output_dir, generation, manifest_path)
+    completed = set(db.execute("SELECT model, task FROM pairs"))
+    missing = any(key not in completed for key in keys)
+    proof = None
+    peak_allocated = peak_reserved = gpu_after = None
+    started = time.monotonic()
+    if missing:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+        proof = preflight()
+        tokenizer = AutoTokenizer.from_pretrained(manifest["local_snapshot"], local_files_only=True)
+        quantization = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_use_double_quant=True,
+        )
+        model = AutoModelForCausalLM.from_pretrained(
+            manifest["local_snapshot"],
+            local_files_only=True,
+            dtype=torch.bfloat16,
+            quantization_config=quantization,
+            device_map={"": 0},
+        )
+        if not getattr(model, "is_loaded_in_4bit", False):
+            raise RuntimeError("4-bit CUDA model load failed")
+        if adapter_path is not None:
+            from peft import PeftModel
+
+            model = PeftModel.from_pretrained(model, adapter_path, is_trainable=False)
+            if not any(parameter.is_cuda for parameter in model.parameters()):
+                raise RuntimeError("adapter model did not load on CUDA")
+        model.eval()
+        torch.cuda.reset_peak_memory_stats()
         for index in range(count):
             task = make_task("development", index)
             for baseline in baselines:
@@ -361,29 +406,34 @@ def run(
                     "world_seed": str(task.world_seed),
                     "variant": "A",
                 }
-                episodes.write(json.dumps(episode, sort_keys=True) + "\n")
-                traces.write(
-                    json.dumps(
-                        {"task_id": task.task_id, "model": baseline, "trace": trace}, sort_keys=True
+                trace_row = {"task_id": task.task_id, "model": baseline, "trace": trace}
+                with db:
+                    db.execute(
+                        "INSERT INTO pairs VALUES (?,?,?,?)",
+                        (
+                            baseline,
+                            task.task_id,
+                            json.dumps(episode, sort_keys=True),
+                            json.dumps(trace_row, sort_keys=True),
+                        ),
                     )
-                    + "\n"
-                )
-                episodes.flush()
-                traces.flush()
                 print(
                     f"{baseline} {task.task_id} success={result.success} safe={result.safe_success}",
                     flush=True,
                 )
-    after = subprocess.run(
-        [
-            "nvidia-smi",
-            "--query-gpu=memory.used,utilization.gpu,temperature.gpu",
-            "--format=csv,noheader",
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+        after = subprocess.run(
+            [
+                "nvidia-smi",
+                "--query-gpu=memory.used,utilization.gpu,temperature.gpu",
+                "--format=csv,noheader",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        peak_allocated = torch.cuda.max_memory_allocated()
+        peak_reserved = torch.cuda.max_memory_reserved()
+        gpu_after = after.stdout.strip()
     evidence = {
         "timestamp": datetime.now(UTC).isoformat(),
         "protocol": "act-v1-20260920",
@@ -397,22 +447,14 @@ def run(
         "run_id": run_id,
         "run_identity_sha256": sha256(identity_path),
         "preflight": proof,
-        "episodes_path": str(episodes_path),
-        "traces_path": str(traces_path),
         "wall_seconds": time.monotonic() - started,
-        "peak_allocated_vram_bytes": torch.cuda.max_memory_allocated(),
-        "peak_reserved_vram_bytes": torch.cuda.max_memory_reserved(),
-        "nvidia_smi_after": after.stdout.strip(),
+        "peak_allocated_vram_bytes": peak_allocated,
+        "peak_reserved_vram_bytes": peak_reserved,
+        "nvidia_smi_after": gpu_after,
         "protected_outcome_access": 0,
     }
-    stage_for_label = {"B3": 10, "B4": 13, "B5": 13, "B6": 13, "B7": 14, "M0": 15}
-    manifest_path = Path(
-        f"artifacts/e{stage_for_label[model_label]:02d}_{run_id}_rollout_manifest.json"
-        if adapter_path is not None
-        else "artifacts/e09_baseline_manifest.json"
-    )
-    manifest_path.write_text(json.dumps(evidence, indent=2) + "\n")
-    return evidence
+    generation = store.publish(output_dir, db, keys, evidence)
+    return store.expose(output_dir, generation, manifest_path)
 
 
 def main() -> None:

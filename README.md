@@ -14,6 +14,8 @@ The current evidence base contains 16,468,027 public Criteo impression records a
 
 ## Results and current limitations
 
+These historical rollouts predate the delivery and rollback corrections. The simulator now suppresses delivery without an opportunity and only allows an immediate rollback. Repeat affected trajectories under a new experiment ID before using them as evidence for this version.
+
 - The development B0 baseline completed 198 of 400 tasks with no critical process violations in that set.
 - On 24 paired development tasks, B0 completed 14, while the two baseline challengers completed 8 and 7.
 - A seed-11, 120-step QLoRA SFT candidate completed 8 of 24 development tasks with no critical process flags.

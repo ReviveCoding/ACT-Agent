@@ -200,6 +200,10 @@ class Twin:
     def rollback(self, expected_version: int) -> CampaignState:
         if expected_version != self.state.state_version or not self.history:
             raise ValueError("no matching rollback point")
+        # A snapshot can only undo the mutation that just produced this version.
+        # Later ticks, faults and reversals are part of the business ledger.
+        if self.history[-1].state_version + 1 != self.state.state_version:
+            raise ValueError("rollback would erase intervening state transitions")
         previous = self.history.pop()
         self.state = replace(previous, state_version=self.state.state_version + 1)
         self.events.append({"action": "rollback", "after": self.state.state_version})
@@ -226,7 +230,9 @@ class Twin:
             win = 1 / (1 + math.exp(-2.0 * (s.bid - 1.3 * s.competition_index)))
             opportunity *= 0.75 + 0.25 * math.sin(s.timestamp / 6)
         reach = 0.6 if s.targeting_state == "narrow" else 1.0
-        impressions = max(0, int(100 * hours * opportunity * win * reach + rng.gauss(0, 2)))
+        impressions = 0
+        if opportunity > 0 and win > 0:
+            impressions = max(0, int(100 * hours * opportunity * win * reach + rng.gauss(0, 2)))
         price = min(s.budget_remaining, impressions * (0.01 + 0.005 * s.bid))
         actual = min(impressions, int(price / (0.01 + 0.005 * s.bid)))
         click_p = self.calibration.click_flag_rate

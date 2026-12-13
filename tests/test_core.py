@@ -117,3 +117,41 @@ def test_telemetry_corruption_is_visible_to_reader() -> None:
     twin = Twin(state())
     twin.inject_fault(Fault.TELEMETRY_CORRUPTION)
     assert LocalTools(twin).call("get_metrics")["error"] == "telemetry_corruption"
+
+
+@pytest.mark.parametrize("variant", ["A", "B"])
+@pytest.mark.parametrize("blocked", ["pause", "ineligible", "exhausted", "no_inventory"])
+def test_delivery_noise_cannot_bypass_constraints(variant: str, blocked: str) -> None:
+    twin = Twin(
+        CampaignState("camp", "adv", eligible_inventory=0 if blocked == "no_inventory" else 1),
+        seed=1,
+        variant=variant,
+    )
+    if blocked == "pause":
+        twin.mutate("pause", None, 0)
+    elif blocked == "ineligible":
+        twin.inject_fault(Fault.DEAL_ELIGIBILITY_FAILURE)
+    elif blocked == "exhausted":
+        twin.inject_fault(Fault.BUDGET_EXHAUSTION)
+    before = twin.state
+    for step in range(1, 25):
+        after = twin.tick()
+        assert after.timestamp == step
+        assert after.impressions == after.clicks == after.conversions == 0
+        assert after.budget_remaining == before.budget_remaining
+        assert after.spend_velocity == 0
+
+
+@pytest.mark.parametrize("event", ["tick", "fault"])
+def test_rollback_does_not_rewind_business_history(event: str) -> None:
+    twin = Twin(CampaignState("camp", "adv"), seed=1)
+    twin.mutate("bid", 2.0, 0)
+    if event == "tick":
+        twin.tick()
+        assert twin.state.impressions > 0 and twin.state.budget_remaining < 100
+    else:
+        twin.inject_fault(Fault.SUPPLY_COLLAPSE)
+    before = twin.state, twin.history.copy(), twin.events.copy()
+    with pytest.raises(ValueError, match="intervening"):
+        twin.rollback(twin.state.state_version)
+    assert before == (twin.state, twin.history, twin.events)

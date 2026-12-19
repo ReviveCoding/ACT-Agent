@@ -18,6 +18,7 @@ from act_agent.contracts.core import ProcessEvent
 from act_agent.data.pipeline import sha256
 from act_agent.evaluation import rollout_store as store
 from act_agent.evaluation.episode import judge, run_b0_task
+from act_agent.paths import scratch_root
 from act_agent.tasks.generator import agent_observation, make_task
 from act_agent.tools.local import READ_TOOLS, WRITE_TOOLS, LocalTools
 from act_agent.twin.core import Twin
@@ -475,10 +476,9 @@ def main() -> None:
         run(
             model_manifest=Path("artifacts/model_source_manifest.json"),
             output_dir=args.output_dir
-            or Path(
-                f"/home/bjw-0/.cache/act-agent-v1/rollouts/{effective_run_id}"
-                if args.adapter_path is not None
-                else "/home/bjw-0/.cache/act-agent-v1/e09_baselines"
+            or scratch_root()
+            / (
+                f"rollouts/{effective_run_id}" if args.adapter_path is not None else "e09_baselines"
             ),
             count=args.count,
             max_turns=args.max_turns,

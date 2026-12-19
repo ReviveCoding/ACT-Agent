@@ -11,6 +11,7 @@ from typing import Any
 from act_agent.data.pipeline import sha256
 from act_agent.evaluation.analyze_adapter import analyze
 from act_agent.evaluation.compare_models import compare
+from act_agent.paths import scratch_root
 
 METHODS = {
     "dpo": ("B4", 13, "e13_b4-dpo-seed11-scripted_episodes.jsonl"),
@@ -157,4 +158,4 @@ def seal_and_analyze(root: Path, scratch: Path) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    print(seal_and_analyze(Path.cwd(), Path("/home/bjw-0/.cache/act-agent-v1"))["status"])
+    print(seal_and_analyze(Path.cwd(), scratch_root())["status"])

@@ -1,6 +1,5 @@
 """Command line interface."""
 
-import os
 from pathlib import Path
 
 import typer
@@ -9,6 +8,7 @@ from act_agent.data.pipeline import profile, scan
 from act_agent.data.pipeline import verify as verify_source
 from act_agent.evidence.release import PROTOCOL, run_all
 from act_agent.evidence.verify import verify_release
+from act_agent.paths import scratch_root
 
 app = typer.Typer(no_args_is_help=True)
 data_app = typer.Typer(no_args_is_help=True)
@@ -20,10 +20,7 @@ def root() -> Path:
 
 
 def raw() -> Path:
-    return (
-        Path(os.environ.get("ACT_AGENT_SCRATCH", "/home/bjw-0/.cache/act-agent-v1"))
-        / "data/criteo_attribution_dataset.tsv.gz"
-    )
+    return scratch_root() / "data/criteo_attribution_dataset.tsv.gz"
 
 
 @data_app.command("scan")

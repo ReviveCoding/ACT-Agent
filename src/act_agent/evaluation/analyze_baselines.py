@@ -13,6 +13,7 @@ import pyarrow.parquet as pq
 
 from act_agent.data.pipeline import sha256
 from act_agent.evaluation.stats import PairedOutcome, paired_cluster_bootstrap, wilson_interval
+from act_agent.paths import scratch_root
 
 
 def analyze(source: Path, output: Path) -> dict[str, Any]:
@@ -75,7 +76,7 @@ def analyze(source: Path, output: Path) -> dict[str, Any]:
 
 if __name__ == "__main__":
     result = analyze(
-        Path("/home/bjw-0/.cache/act-agent-v1/e09_baselines/episodes.jsonl"),
+        scratch_root() / "e09_baselines/episodes.jsonl",
         Path("artifacts/warehouse/e09_episodes.parquet"),
     )
     Path("artifacts/e09_baseline_summary.json").write_text(json.dumps(result, indent=2) + "\n")

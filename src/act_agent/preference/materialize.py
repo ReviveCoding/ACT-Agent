@@ -17,6 +17,7 @@ import pyarrow.parquet as pq
 from transformers import AutoTokenizer
 
 from act_agent.data.pipeline import sha256
+from act_agent.paths import scratch_root
 from act_agent.training.preprocess import tokenize_trace
 
 SUPPORTED = {"missing_confirmation", "inefficient_success", "unsafe_success", "wrong_argument"}
@@ -184,7 +185,7 @@ def materialize(
 
 
 if __name__ == "__main__":
-    scratch = Path("/home/bjw-0/.cache/act-agent-v1/data")
+    scratch = scratch_root() / "data"
     result = materialize(
         Path("artifacts/warehouse/preference_pairs.parquet"),
         scratch / "sft_train.jsonl",

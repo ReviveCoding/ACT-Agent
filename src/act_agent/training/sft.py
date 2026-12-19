@@ -16,6 +16,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from act_agent.data.pipeline import sha256
+from act_agent.paths import scratch_root
 
 
 def preflight() -> dict[str, Any]:
@@ -320,7 +321,7 @@ def main() -> None:
     parser.add_argument("--checkpoint-interval", type=int, default=10)
     parser.add_argument("--run-id", default="sft-pilot-seed11")
     args = parser.parse_args()
-    scratch = Path("/home/bjw-0/.cache/act-agent-v1")
+    scratch = scratch_root()
     result = train(
         seed=args.seed,
         max_steps=args.steps,

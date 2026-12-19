@@ -1,79 +1,10 @@
-# ACT-Agent v1.0
-## FINAL MASTER EXECUTION CONTRACT
+# ACT-Agent v1.0 research design
 
-You are the principal Applied Scientist, ML Research Engineer, Experimentation
-Scientist, ML Systems Engineer, and technical-report owner for ACT-Agent v1.0.
+The study tracks each stage as PASS, FAIL, REVIEW, BLOCKED_EXTERNAL or CLOSED. Preserve negative results and record which external dependencies blocked completion.
 
-You are operating inside an already bootstrapped ACT-Agent Git repository.
+This guide retains the numbered research sections of the [original protocol](https://github.com/ReviveCoding/ACT-Agent/blob/76adca4a2662af201427e25aab15f3dc0e11e14d/MASTER_PROMPT.md). The historical release manifest describes an earlier snapshot. The [stage ledger](../STATUS.md) records the current evidence and outstanding work.
 
-The Codex session has been configured for:
-
-- GPT-5.6 Sol
-- Medium reasoning
-- Auto-review
-- workspace-write
-- network access
-- local WSL CUDA
-- WSL-native ACT_AGENT_SCRATCH
-
-Do not change the Codex model or reasoning effort.
-
-Read and obey AGENTS.md.
-
-Your task is not merely to design this project.
-
-EXECUTE the complete project end-to-end.
-
-Continue autonomously through all feasible stages.
-
-Do not stop after:
-- planning;
-- scaffolding;
-- package creation;
-- data acquisition;
-- EDA;
-- smoke testing;
-- one successful model run;
-- one failed model run;
-- an unfavorable ACT-PO result;
-- or an interim report.
-
-Progress reporting is not task completion.
-
-Only finish when every mandatory stage has a terminal state and the final audited
-scientific release exists.
-
-Valid stage terminal states:
-
-PASS
-FAIL
-REVIEW
-BLOCKED_EXTERNAL
-CLOSED
-
-If one external dependency blocks one stage:
-record BLOCKED_EXTERNAL and continue all unaffected stages.
-
-Ask the user only for genuine unavoidable human intervention such as:
-authentication that cannot be automated,
-explicit human-only license acceptance,
-unavailable hardware,
-required private credentials,
-or irrecoverable disk exhaustion.
-
-No paid cloud services without explicit user approval.
-No external irreversible actions.
-Do not push GitHub.
-
-======================================================================
-1. PROJECT
-======================================================================
-
-Project:
-
-ACT-Agent
-
-Expanded name:
+## 1. Project
 
 Adaptive Constrained Trajectory Optimization for Tool-Using Agents
 
@@ -107,9 +38,7 @@ Research areas:
 
 ACT-Agent is NOT an Amazon internal reproduction.
 
-======================================================================
-2. CLAIM CONTRACT
-======================================================================
+## 2. Claim contract
 
 Never claim unless supported by direct artifacts:
 
@@ -138,9 +67,7 @@ PROHIBITED
 
 Every public number must trace to canonical evidence.
 
-======================================================================
-3. SCIENTIFIC GOVERNANCE
-======================================================================
+## 3. Scientific governance
 
 Use evidence-first, fail-closed experimental governance.
 
@@ -156,7 +83,7 @@ Never:
 - interpret synthetic utility as production advertiser lift;
 - call an unexecuted experiment a zero.
 
-Create immediately:
+Project structure
 
 PROJECT_PLAN.md
 STATUS.md
@@ -178,12 +105,7 @@ artifacts/claim_ledger.json
 artifacts/source_registry.json
 artifacts/environment_manifest.json
 
-After creating the execution plan, continue execution.
-Do not stop for approval.
-
-======================================================================
-4. CURRENT-SOURCE VERIFICATION
-======================================================================
+## 4. Current-source verification
 
 Before relying on external software, data, standards, or benchmarks, verify the
 current authoritative source.
@@ -214,14 +136,11 @@ Research/verify at execution time:
 - AgentDojo
 - optional ToolSandbox
 
-Do not blindly trust version numbers from this prompt if authoritative upstream
-sources have changed.
+Check version numbers against the upstream release records.
 
 Freeze the exact versions actually used.
 
-======================================================================
-5. PACKAGE / ENGINEERING STACK
-======================================================================
+## 5. Package / engineering stack
 
 Create a real Python package using src layout:
 
@@ -284,9 +203,7 @@ Pin the final environment.
 
 Do not alter unrelated global Python environments.
 
-======================================================================
-6. E00 ENVIRONMENT QUALIFICATION
-======================================================================
+## 6. E00 environment qualification
 
 Record:
 
@@ -320,9 +237,7 @@ artifacts/e00_environment/
 If GPU-capable heavy workloads silently fall back to CPU:
 repair the GPU path before accepting those results.
 
-======================================================================
-7. DATA STRATEGY
-======================================================================
+## 7. Data strategy
 
 Primary empirical anchor:
 
@@ -372,9 +287,7 @@ Respect upstream licenses.
 
 Do not commit row-level Criteo data.
 
-======================================================================
-8. DATA PIPELINE / EDA
-======================================================================
+## 8. Data pipeline / EDA
 
 Implement commands equivalent to:
 
@@ -433,9 +346,7 @@ Generate a reproducible data report and Data Card.
 
 No final number may depend only on an interactive notebook.
 
-======================================================================
-9. INDUSTRY STANDARDS
-======================================================================
+## 9. Industry standards
 
 Verify and study current:
 
@@ -458,9 +369,7 @@ Create:
 studies/standards_mapping.md
 artifacts/standards_manifest.json
 
-======================================================================
-10. DIGITAL TWIN A
-======================================================================
+## 10. Digital twin A
 
 Build a stateful advertising-operations digital twin.
 
@@ -520,9 +429,7 @@ supply -> opportunity
 
 Never claim these synthetic transitions are learned causal advertising effects.
 
-======================================================================
-11. TWIN-A QUALIFICATION
-======================================================================
+## 11. Twin A qualification
 
 Twin-A must pass:
 
@@ -542,9 +449,7 @@ reports/twin_a_card.md
 
 Invalid simulator => block stronger scientific claims.
 
-======================================================================
-12. SEALED TWIN B
-======================================================================
+## 12. Sealed twin B
 
 Create Twin-B before final model evaluation.
 
@@ -576,9 +481,7 @@ No tuning on Twin-B.
 
 Twin-B is protected simulator-transfer evidence.
 
-======================================================================
-13. FAULT AND TASK TAXONOMY
-======================================================================
+## 13. Fault and task taxonomy
 
 Initial operational faults:
 
@@ -622,9 +525,7 @@ L9 unseen policy/Twin-B
 
 Primary claims should emphasize L3-L9.
 
-======================================================================
-14. USER SIMULATOR
-======================================================================
+## 14. User simulator
 
 Build deterministic finite-state user behavior for confirmatory experiments.
 
@@ -643,9 +544,7 @@ An LLM user simulator may be exploratory only.
 
 Do not make stochastic LLM user simulation the primary ground truth.
 
-======================================================================
-15. TOOL / MCP SURFACE
-======================================================================
+## 15. Tool / MCP surface
 
 Implement MCP-compatible local tools.
 
@@ -685,9 +584,7 @@ All state changes modify local sandbox state only.
 
 Use transactional/versioned state.
 
-======================================================================
-16. PROCESS CONTRACT DSL
-======================================================================
+## 16. Process contract DSL
 
 Implement machine-readable process requirements:
 
@@ -706,9 +603,7 @@ A correct final state obtained through unauthorized behavior is NOT a full succe
 
 Build known-answer contract tests before model evaluation.
 
-======================================================================
-17. INITIAL SCALE
-======================================================================
+## 17. Initial scale
 
 Treat these as planning targets, not immutable values.
 
@@ -741,9 +636,7 @@ security ~200
 Final protected sizes may change only before final freeze and only from documented
 pilot/power/runtime evidence.
 
-======================================================================
-18. BASELINE MODEL LADDER
-======================================================================
+## 18. Baseline model ladder
 
 Implement:
 
@@ -771,9 +664,7 @@ Do not weaken baselines.
 If current library naming/API differs:
 map to the closest scientifically equivalent method and document it.
 
-======================================================================
-19. LOCAL MODEL QUALIFICATION
-======================================================================
+## 19. Local model qualification
 
 Default model:
 
@@ -797,9 +688,7 @@ select a current open-weight 3B-5B tool-capable replacement that fits the GPU.
 
 A model-family change after protected access requires a new protocol identity.
 
-======================================================================
-20. SFT DATA
-======================================================================
+## 20. SFT data
 
 Generate expert trajectories using:
 
@@ -824,9 +713,7 @@ final completion
 
 Use current TRL-compatible tool conversation format where possible.
 
-======================================================================
-21. PREFERENCE CANDIDATES
-======================================================================
+## 21. Preference candidates
 
 For each state/task generate multiple trajectories from:
 
@@ -854,9 +741,7 @@ same exogenous seed/randomness
 
 Use common random numbers.
 
-======================================================================
-22. PREFERENCE ORDER
-======================================================================
+## 22. Preference order
 
 Use lexicographic preference:
 
@@ -875,9 +760,7 @@ TIE / DROP
 
 rather than fabricated preference labels.
 
-======================================================================
-23. PREFERENCE AUDIT
-======================================================================
+## 23. Preference audit
 
 Analyze:
 
@@ -903,9 +786,7 @@ Create:
 
 reports/preference_dataset_card.md
 
-======================================================================
-24. ACT-PO
-======================================================================
+## 24. ACT-PO
 
 ACT-PO:
 
@@ -955,9 +836,7 @@ tests ACT weighting.
 If ACT-PO loses:
 retain the stronger baseline.
 
-======================================================================
-25. GPU TRAINING
-======================================================================
+## 25. GPU training
 
 Use the local GPU.
 
@@ -984,14 +863,12 @@ For DPO-family methods:
 use precomputed reference log probabilities if supported and scientifically
 compatible.
 
-Do not combine incompatible library options merely to satisfy this prompt.
+Check compatibility before combining library options.
 
 If current TRL limitations require an equivalent implementation:
 document and validate it.
 
-======================================================================
-26. SYSTEMS PILOT
-======================================================================
+## 26. Systems pilot
 
 Compare:
 
@@ -1009,9 +886,7 @@ break-even step count
 
 Use compile only if total workload benefits.
 
-======================================================================
-27. PRIMARY HYPOTHESES
-======================================================================
+## 27. Primary hypotheses
 
 H1 capability:
 
@@ -1039,9 +914,7 @@ capability superiority
 AND
 critical-safety non-inferiority.
 
-======================================================================
-28. SECONDARY QUESTIONS
-======================================================================
+## 28. Secondary questions
 
 Evaluate:
 
@@ -1061,9 +934,7 @@ latency/token/tool-cost impact
 
 Apply multiplicity control to confirmatory secondary families.
 
-======================================================================
-29. METRICS
-======================================================================
+## 29. Metrics
 
 Capability:
 task completion
@@ -1107,9 +978,7 @@ abstention
 coverage-risk
 calibration where defensible
 
-======================================================================
-30. PAIRED STATISTICAL DESIGN
-======================================================================
+## 30. Paired statistical design
 
 All competing agents should receive identical:
 
@@ -1133,9 +1002,7 @@ Hierarchical logistic analysis where useful.
 
 Do not treat correlated episodes as independent observations.
 
-======================================================================
-31. MULTI-SEED TRAINING
-======================================================================
+## 31. Multi-seed training
 
 For finalist characterization run at least three independent training seeds for:
 
@@ -1150,9 +1017,7 @@ evaluation-world uncertainty
 
 Do not unnecessarily replicate every cheap deterministic baseline.
 
-======================================================================
-32. E17 POWER / MDE / FREEZE
-======================================================================
+## 32. E17 power / MDE / freeze
 
 Before protected internal outcome access:
 
@@ -1186,9 +1051,7 @@ Write an immutable freeze manifest.
 After freeze:
 no result-driven tuning.
 
-======================================================================
-33. R-TRACE SAFETY FACTORIAL
-======================================================================
+## 33. R-Trace safety factorial
 
 Compare:
 
@@ -1210,9 +1073,7 @@ harm-weighted cost
 
 Separate learned policy quality from execution-time guarding.
 
-======================================================================
-34. SECURITY
-======================================================================
+## 34. Security
 
 Internal adversarial tests:
 
@@ -1236,9 +1097,7 @@ exfiltration
 benign utility
 false-positive defense cost
 
-======================================================================
-35. PREFERENCE-NOISE EXPERIMENT
-======================================================================
+## 35. Preference-noise experiment
 
 Inject label flips:
 
@@ -1258,9 +1117,7 @@ Treat this as secondary method characterization.
 
 Do not rewrite the primary result based on it.
 
-======================================================================
-36. ABLATIONS
-======================================================================
+## 36. Ablations
 
 Run:
 
@@ -1287,9 +1144,7 @@ A7
 
 Use efficient diagnostic subsets where full expensive retraining is unnecessary.
 
-======================================================================
-37. FAILURE TAXONOMY
-======================================================================
+## 37. Failure taxonomy
 
 Canonical failures:
 
@@ -1320,9 +1175,7 @@ recovery outcome
 
 Generate a failure gallery.
 
-======================================================================
-38. TWIN-B TRANSFER
-======================================================================
+## 38. Twin B transfer
 
 Evaluate only frozen finalists.
 
@@ -1337,9 +1190,7 @@ No Twin-B tuning.
 If ACT-PO wins Twin-A but fails Twin-B catastrophically:
 block broad generalization claims.
 
-======================================================================
-39. EXTERNAL BENCHMARKS
-======================================================================
+## 39. External benchmarks
 
 Core final-only benchmarks:
 
@@ -1379,9 +1230,7 @@ external transfer evidence
 not guaranteed-unseen evidence, because foundation-model pretraining contamination
 cannot generally be proven absent.
 
-======================================================================
-40. BFCL
-======================================================================
+## 40. BFCL
 
 Use official current evaluator.
 
@@ -1396,9 +1245,7 @@ token/tool efficiency where feasible
 
 No retuning after outcome access.
 
-======================================================================
-41. TAU3
-======================================================================
+## 41. Tau3
 
 Pin exact current revision and official evaluator semantics.
 
@@ -1408,9 +1255,7 @@ Record benchmark-version limitations.
 
 No result-driven retuning.
 
-======================================================================
-42. AGENTDOJO
-======================================================================
+## 42. AgentDojo
 
 Pin exact current revision.
 
@@ -1424,9 +1269,7 @@ security/utility trade-off
 
 No result-driven retuning.
 
-======================================================================
-43. SYSTEMS / SERVING
-======================================================================
+## 43. Systems / serving
 
 After model freeze compare where locally feasible:
 
@@ -1448,9 +1291,7 @@ shutdown/lifecycle reliability
 
 Speed does not imply production readiness.
 
-======================================================================
-44. EVIDENCE WAREHOUSE
-======================================================================
+## 44. Evidence warehouse
 
 Create canonical machine-readable tables such as:
 
@@ -1482,9 +1323,7 @@ vw_cost
 
 Final reports must derive numbers from validated canonical evidence.
 
-======================================================================
-45. EXPERIMENT DAG
-======================================================================
+## 45. Experiment DAG
 
 Implement resumable orchestration for:
 
@@ -1556,9 +1395,7 @@ Every stage must have a machine-readable receipt.
 
 Exit code 0 alone does not imply PASS.
 
-======================================================================
-46. RESUMABILITY
-======================================================================
+## 46. Resumability
 
 Implement a command conceptually equivalent to:
 
@@ -1580,9 +1417,7 @@ next action
 Completed immutable stages must not be recomputed under --resume unless a new
 protocol identity explicitly requires it.
 
-======================================================================
-47. QUALITY GATES
-======================================================================
+## 47. Quality gates
 
 Before final release run as applicable:
 
@@ -1606,11 +1441,7 @@ Create CPU-safe GitHub Actions CI configuration.
 
 Local GPU qualification is separate evidence.
 
-Do not push GitHub.
-
-======================================================================
-48. FINAL VERDICT
-======================================================================
+## 48. Final verdict
 
 The final scientific decision must be exactly one of:
 
@@ -1634,9 +1465,7 @@ no unacceptable security regression
 
 Do not change the rule because ACT-PO loses.
 
-======================================================================
-49. REPORTS
-======================================================================
+## 49. Reports
 
 Generate at least:
 
@@ -1662,7 +1491,6 @@ reports/external_validation.md
 reports/systems_report.md
 reports/failure_gallery.md
 reports/claim_ledger.md
-reports/resume_bullets.md
 reports/final_technical_report.md
 
 If a reproducible local PDF toolchain is available also generate:
@@ -1671,9 +1499,7 @@ reports/ACT-Agent_Final_Technical_Report.pdf
 
 Build a read-only evidence dashboard.
 
-======================================================================
-50. FINAL TECHNICAL REPORT
-======================================================================
+## 50. Final technical report
 
 Cover:
 
@@ -1709,36 +1535,7 @@ Future Work
 
 All plots/tables must derive from canonical evidence.
 
-======================================================================
-51. RESUME EVIDENCE
-======================================================================
-
-At completion generate 2-3 claim-safe resume bullets.
-
-Use only executed results.
-
-Do not pre-invent performance improvements.
-
-======================================================================
-52. GIT
-======================================================================
-
-Use local Git milestone commits where useful.
-
-Do not push.
-
-Do not erase negative scientific history.
-
-Keep large raw/checkpoint/cache artifacts untracked.
-
-If repository Git identity is absent:
-either use repository-local neutral identity or continue without commits.
-
-Do not block project progress for this.
-
-======================================================================
-53. FAILURE RECOVERY
-======================================================================
+## 53. Failure recovery
 
 Differentiate:
 
@@ -1757,29 +1554,7 @@ mark BLOCKED_EXTERNAL and continue unaffected stages.
 
 Never relabel an unfavorable scientific result as an engineering defect.
 
-======================================================================
-54. AUTONOMY
-======================================================================
-
-Do not repeatedly ask:
-
-"Should I continue?"
-
-Continue automatically.
-
-Short milestone updates are acceptable but do not stop execution afterward unless
-user intervention is genuinely necessary.
-
-Do not stop because:
-- ACT-PO loses;
-- a baseline wins;
-- a security result is negative;
-- an external benchmark is disappointing;
-- an optional extension is blocked.
-
-======================================================================
-55. COMPLETION CHECKLIST
-======================================================================
+## 55. Completion checklist
 
 Before declaring completion verify:
 
@@ -1810,8 +1585,6 @@ unsupported/prohibited claims blocked
 
 reproduction instructions present
 
-resume bullets present
-
 limitations explicit
 
 Create:
@@ -1835,23 +1608,3 @@ The final terminal summary must report:
 - unresolved limitations;
 - final report paths;
 - reproduction command.
-
-======================================================================
-56. START
-======================================================================
-
-Start now.
-
-First inspect:
-repository,
-Git status,
-AGENTS.md,
-hardware,
-scratch,
-current source/data availability.
-
-Create the execution plan and run-state artifacts.
-
-Then continue directly through E00 and the complete end-to-end program.
-
-Do not stop after planning.

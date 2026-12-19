@@ -444,7 +444,6 @@ def generate(root: Path) -> dict[str, Any]:
                 "STATUS.md",
                 "README.md",
                 "pyproject.toml",
-                "MASTER_PROMPT.md",
                 "AGENTS.md",
             )
         ),

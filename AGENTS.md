@@ -1,33 +1,8 @@
-# ACT-Agent Repository Instructions
+# ACT-Agent development
 
-This repository is ACT-Agent:
-Adaptive Constrained Trajectory Optimization for Tool-Using Agents.
+The [research design](protocols/research_design.md) defines the study. Keep executable code, tests, configuration and receipts together. Preserve negative and null results.
 
-The user will start the project by instructing Codex to read MASTER_PROMPT.md.
-
-## Core execution policy
-
-Work end-to-end rather than notebook-only.
-
-Prefer:
-- executable packages
-- typed code
-- tests
-- configurations
-- immutable experiment receipts
-- canonical evidence
-- statistical analysis
-- reproducible reports
-- resumable workflows
-
-Negative and null results are valid scientific outcomes.
-
-Never manipulate experiments so ACT-PO wins.
-
-Do not stop at planning, scaffolding, a smoke test, EDA, one training run,
-or an interim report.
-
-## GPU-FIRST COMPUTE
+## GPU qualification
 
 This machine provides a local NVIDIA CUDA GPU through WSL.
 
@@ -83,13 +58,7 @@ Do not claim multi-GPU scaling without physical multi-GPU evidence.
 
 ## WSL STORAGE POLICY
 
-Canonical repository:
-
-C:\Users\bjw-0\Downloads\ACT-Agent
-
-WSL path:
-
-/mnt/c/Users/bjw-0/Downloads/ACT-Agent
+Run commands from the repository root. The default scratch directory is `$HOME/.cache/act-agent-v1`.
 
 Linux processes working directly on /mnt/c can incur substantial filesystem overhead.
 

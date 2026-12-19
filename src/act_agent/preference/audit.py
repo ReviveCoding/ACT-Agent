@@ -12,6 +12,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from act_agent.data.pipeline import sha256
+from act_agent.paths import scratch_root
 from act_agent.tasks.generator import make_task
 
 
@@ -60,7 +61,7 @@ def audit(source: Path, materialized: Path) -> dict[str, Any]:
 
 if __name__ == "__main__":
     source = Path("artifacts/warehouse/preference_pairs.parquet")
-    materialized = Path("/home/bjw-0/.cache/act-agent-v1/data/preference_tokens.parquet")
+    materialized = scratch_root() / "data/preference_tokens.parquet"
     result = audit(source, materialized)
     Path("artifacts/preference_audit.json").write_text(json.dumps(result, indent=2) + "\n")
     print(result["status"], result["checks"], result["materialized_pairs"])

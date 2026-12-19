@@ -21,6 +21,10 @@ The current evidence base contains 16,468,027 public Criteo impression records a
 
 **No protected final capability or safety claim is qualified.** The independent task-completion oracle and several preference-data requirements remain unresolved, so the scientific decision is HOLD. See the [technical report](reports/final_technical_report.md) for comparison conditions and experiment-level results.
 
+## Local storage
+
+The [research design](protocols/research_design.md) lists the evaluation stages. Set `ACT_AGENT_SCRATCH` to a local directory for datasets, checkpoints and model rollouts. The default is `$HOME/.cache/act-agent-v1`. An explicit rollout output directory takes precedence.
+
 ## Installation and verification
 
 Python 3.12 or later is required. The source package and development checks can be installed with:

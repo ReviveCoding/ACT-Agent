@@ -19,6 +19,7 @@ import pyarrow.parquet as pq
 
 from act_agent.agents.rules import run_b0
 from act_agent.data.pipeline import EXPECTED_SHA256, sha256
+from act_agent.paths import scratch_root
 from act_agent.twin.core import CampaignState
 
 PROTOCOL = "act-v1-20260920"
@@ -94,7 +95,7 @@ def command(*args: str) -> dict[str, Any]:
 
 
 def qualify_environment(root: Path) -> dict[str, Any]:
-    scratch = Path(os.environ.get("ACT_AGENT_SCRATCH", "/home/bjw-0/.cache/act-agent-v1"))
+    scratch = scratch_root()
     gpu = command(
         "nvidia-smi",
         "--query-gpu=name,memory.total,memory.free,driver_version",

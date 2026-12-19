@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 
 from act_agent.evaluation.rollout_store import current, digest
 from act_agent.evidence.release import PROTOCOL, warehouse
+from act_agent.paths import scratch_root
 
 FAILURE_CODES = {
     "missing_prewrite_evidence": "F04_missing_evidence",
@@ -352,5 +353,5 @@ def rebuild_training_systems(root: Path) -> dict[str, int]:
 
 if __name__ == "__main__":
     root = Path.cwd()
-    print(rebuild_development(root, Path("/home/bjw-0/.cache/act-agent-v1")))
+    print(rebuild_development(root, scratch_root()))
     print(rebuild_training_systems(root))

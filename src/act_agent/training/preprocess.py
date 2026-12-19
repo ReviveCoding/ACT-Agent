@@ -11,6 +11,7 @@ import pyarrow.parquet as pq
 from transformers import AutoTokenizer
 
 from act_agent.data.pipeline import sha256
+from act_agent.paths import scratch_root
 
 
 def tokenize_trace(
@@ -77,8 +78,8 @@ def preprocess(
 
 
 if __name__ == "__main__":
-    source = Path("/home/bjw-0/.cache/act-agent-v1/data/sft_train.jsonl")
-    destination = Path("/home/bjw-0/.cache/act-agent-v1/data/sft_tokens.parquet")
+    source = scratch_root() / "data/sft_train.jsonl"
+    destination = scratch_root() / "data/sft_tokens.parquet"
     result = preprocess(source, destination, Path("artifacts/model_source_manifest.json"))
     Path("artifacts/sft_token_manifest.json").write_text(json.dumps(result, indent=2) + "\n")
     print(result)

@@ -18,6 +18,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from act_agent.data.pipeline import sha256
+from act_agent.paths import scratch_root
 from act_agent.training.sft import preflight
 
 MODES = {"dpo", "ipo", "robust_dpo", "act_pair", "act_po"}
@@ -327,7 +328,7 @@ def main() -> None:
     parser.add_argument("--run-id")
     parser.add_argument("--noise-rate", type=float, default=0.0)
     args = parser.parse_args()
-    scratch = Path("/home/bjw-0/.cache/act-agent-v1")
+    scratch = scratch_root()
     run_id = args.run_id or (
         f"{args.mode}-seed{args.seed}-steps{args.steps}-pairs{args.pair_limit}"
         f"-noise{round(args.noise_rate * 100):02d}"

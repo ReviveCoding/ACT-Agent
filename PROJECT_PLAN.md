@@ -1,6 +1,6 @@
 # ACT-Agent v1.0 execution plan
 
-Protocol: `act-v1-20260920`. The authoritative contract is `MASTER_PROMPT.md`.
+Protocol: `act-v1-20260920`. See the [research design](protocols/research_design.md) for the study requirements and the original protocol reference.
 
 1. Qualify hardware, software, public sources, and public data (E00-E04).
 2. Build and test transactional twins, task/user simulator, contracts, and local tools (E05-E08).
